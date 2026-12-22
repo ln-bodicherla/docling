@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from docling.backend.latex.constants import MACROS_GLOSSARY_FIELDS
+from docling.backend.latex.utils.siunitx import SIUNITX_MACRO_SPECS
 
 try:  # pragma: no cover - import-time guard
     from pylatexenc.latexwalker import (
@@ -190,6 +191,13 @@ def _build_context_db() -> Any:
             MacroSpec("newglossaryentry", "*{{"),
             *[MacroSpec(name, "[{") for name in MACROS_GLOSSARY_FIELDS],
         ],
+        prepend=True,
+    )
+    # siunitx numbers, units and quantities. Unregistered, the unit argument is
+    # read as unknown macros with no text, so \SI{5}{\gram} gives only "5".
+    db.add_context_category(
+        "docling-siunitx",
+        macros=[MacroSpec(name, args) for name, args in SIUNITX_MACRO_SPECS.items()],
         prepend=True,
     )
     return db

@@ -260,6 +260,7 @@ class MacroHandlerMixin:
         ) -> None: ...
         def _nodes_to_text(self, nodes: Any) -> str: ...
         def _char_macro_to_text(self, node: Any) -> str | None: ...
+        def _inline_macro_text(self, node: Any) -> str | None: ...
         def _item_term(self, node: Any) -> str: ...
 
     def _read_input(self, node) -> tuple[str, list] | None:
@@ -706,7 +707,7 @@ class MacroHandlerMixin:
         ``siblings[next_index:]`` are the nodes after ``node``. The handlers read
         them in place, without a copy of the list.
         """
-        char_text = self._char_macro_to_text(node)
+        char_text = self._inline_macro_text(node)
         if char_text is not None:
             text_buffer.append(char_text)
         elif node.macroname in MACROS_INLINE_VERBATIM:

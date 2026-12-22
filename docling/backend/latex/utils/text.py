@@ -34,6 +34,7 @@ from docling.backend.latex.constants import (
 )
 from docling.backend.latex.handlers.math import InlineFormula
 from docling.backend.latex.utils.latex_context import LATEX_CONTEXT_DB
+from docling.backend.latex.utils.siunitx import siunitx_node_to_text
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -307,6 +308,17 @@ class TextHelperMixin:
         # latex2text renders as an empty string.
         if not text and name in ("~", "^"):
             return name
+        return text
+
+    def _inline_macro_text(self, node: LatexMacroNode) -> str | None:
+        """Return the text of a character or siunitx macro, or ``None``.
+
+        siunitx gives ``\\qty{5}{\\milli\\gram}`` as ``5 mg``. A siunitx name the
+        document redefines is left to the custom macro expansion.
+        """
+        text = self._char_macro_to_text(node)
+        if text is None and node.macroname not in self._custom_macros:
+            text = siunitx_node_to_text(node)
         return text
 
     def _accent_custom_macro_arg(self, name: str, arg) -> str:
@@ -585,7 +597,7 @@ class TextHelperMixin:
         its arguments from them without a copy of the list.
         """
         consumed = 0
-        char_text = self._char_macro_to_text(node)
+        char_text = self._inline_macro_text(node)
         if char_text is not None:
             return (char_text, consumed)
         if node.macroname in (MACROS_TEXT_FORMATTING | MACROS_TEXT_STYLE):
